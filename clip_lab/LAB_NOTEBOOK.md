@@ -386,6 +386,33 @@ the player on the ball was facing.
 - **Fixed after watching it back:** open ground was labelled as measured when it is an estimate; "not in front of the ball" was wrong for one of the players near #9; the 3D view cut off the scorer; the player in front was said to drop all the way to the shot, but stopped and held.
 - **Still by hand:** the system chooses and ranks the findings, but the caption wording and layout were written by hand. This has been tried on one goal only.
 
+### 58. One engine for every passage
+- **Idea:** stop writing a new analysis per goal. Put each passage in one common form (`export3.py`) and let one program read it (`brain.py`).
+- **How:** one scale, the nearest to goal the ball could be run before an opponent met it. The goalkeeper now counts as an opponent, which removed the jumps noted in entry 56. A ball being fought over in the air counts half.
+- **Result: good.** It picked City winning the ball in clip 1 (24 of 24 reruns), the touch past #4 in goal 1 (47 of 48), and #12's header back across goal in goal 2 (17 of 20 once the touch places were also moved; the high ball the other 3).
+
+### 59. Say it only if it survives
+- **Idea:** every sentence has a test, and is written only if the test holds in 9 of 10 reruns with players moved about 0.4 m, touches moved about 1.5 m, and different running speeds.
+- **Used:** `explain.py`, `tally.py`, `say.py`. The captions are filled in from the numbers.
+- **Result: good, and it removed claims.** "#9 had two white players close by", used in film 11, held in only 85% and was dropped. "Closed to under 2 m" in clip 1 also failed at 85%.
+- **Limit:** the sentence patterns were written by hand. The system chooses which apply. Three passages were used to build it, so it has not been tested on one it has never seen.
+
+### 60. Checking the picks by eye
+- **Result: useful.** An untracked yellow player looked as if they were next to white #14 in goal 2. Placed on the pitch from the head, they were about 9 to 12 m away, so the pass to #14 still counts as on. The other key frames had no missing players in clip 1 or goal 1. Several are missing in the goal 2 scramble, mostly yellow.
+
+### 61. Tracking and event data
+- **Used:** `data_out.py` (tables), `data_check.py` (tests), `DATA_FORMAT.md` (what each column means). The tables themselves are private and not in this repository.
+- **Result: good, after three faults the tables exposed.**
+  - The ball was in the air when City won it, so its place was about 4 m wrong (25 m from goal, now 22 m). The player's place is now used.
+  - Speeds in clip 1 were frame to frame and reached 14 m/s. They are now over 0.4 seconds, top 8.5 m/s. This changed 95 of 1,422 pass labels, none between on and covered. The three completed passes are still on.
+  - White #4 in goal 1 was three tracks, one of which jumped 8 m on to someone else. It is now one track.
+- **Knock-on:** with the corrected speeds, "going on got closer than passing" in clip 1 fell to 60% and was dropped. The caption in film 09 calling the pass into the box tight is also out of date: it now reads as on.
+- **Limits:** three passages, not whole matches. Event type, order and player were read by eye. Only places and context are automatic.
+
+### 62. Film 12, real footage only
+- **Used:** `film6.py`. No 3D, as asked. At most four findings per passage.
+- **Fixed after watching:** a ring count that did not match its caption, and a caption covering the goalkeeper.
+
 ## What to trust, in one table
 
 | Part | Verdict |
@@ -400,7 +427,7 @@ the player on the ball was facing.
 | Finding goals in a full match | Good on this match, with checking by eye |
 | Sound | First clip is silent. In the match, whistles helped a little |
 
-The first 35 entries were tuned on one 47-second broadcast clip. Entries 36 to 57 test the ideas on both goals from a second
+The first 35 entries were tuned on one 47-second broadcast clip. Entries 36 to 62 test the ideas on both goals from a second
 video. The camera step, ball flight and tracker had to be rewritten for it, so this is not yet a system that runs by itself.
 
 ## Running it again

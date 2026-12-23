@@ -8,7 +8,7 @@ for t in T:
     F,P,S=smooth(t);d=dom(t)
     if d is None or abs(np.median(P[:,0]))>34.6 or np.median(P[:,1])>75: continue
     if d in('black','yellow'): continue
-    V=np.gradient(P,axis=0)*30
+    F_=np.array(F);hi=np.minimum(np.arange(len(P))+6,len(P)-1);lo=np.maximum(np.arange(len(P))-6,0);V=(P[hi]-P[lo])/np.maximum((F_[hi]-F_[lo])/30.,.03)[:,None]   # speed over 0.4 s, not frame to frame
     bx=dict(zip(t['f'],t['b']))
     for i,k in enumerate(F): PL.setdefault(int(k),[]).append(dict(id=t['id'],team='CHE' if d in('navy','red') else 'MCI',gk=d=='red',p=P[i],v=V[i],s=S[i],b=bx.get(int(k))))
 def nearest(p):
