@@ -204,3 +204,37 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
 - **Cause:** the goal net and crowding break tracks, so some players are counted twice. Marking distances from this passage
   are not reported.
 - **Next idea:** when two same-kit tracks stay under 1 m apart and rarely appear in the same frame, merge them.
+
+## 32. Middle of the clip, 0:15-0:40. GOOD tracking, little football
+- Play was stopped before the corner. Looking at one frame in three still gave steady tracks for the players in view, which
+  cuts detection time by two thirds. That suits slow play; it is untested on fast play.
+- No ball speeds here: the ball was out of shot.
+
+## 33. Fixing the double count. PARTIAL
+- **Correction to entry 31:** the by-eye count of 8 Chelsea outfield players was wrong. Zoomed in, there are **9** Chelsea and
+  5 City players in the box at 0:43.4. The one missed stands about 3 m inside the edge of the area.
+- **Idea:** track the whole passage in one go so each player keeps an identity from the quiet spell before the corner, then
+  merge same-kit tracks that stay within 1.2 m but are rarely detected in the same frame.
+- **Result:** Chelsea 10 -> 9 (correct). City 6 -> 6 (true answer 5). Checked by eye at this one moment only.
+
+## What to trust, in one table
+
+| Part | Verdict |
+|---|---|
+| Camera position, distances on the ground | Good, except 0:44.7-0:45.5 |
+| Player tracking and running speed in open play | Good |
+| Ball speed near the ground in clear view | Good |
+| Who had the ball | Good on this clip |
+| Body pose and 3D view | Good from in front or behind, not from the side |
+| Space control, goal coverage | Useful estimates |
+| Corners, high balls, crowded boxes | Not reliable yet |
+| Sound | Not testable, the file is silent |
+
+Everything was tuned on one 47-second broadcast clip. It has not been shown to work on any other video.
+
+## Running it again
+Set `CLIP_LAB_DIR` to a private folder with `frames/`, `models/`, `work/` and `out/`, and run the scripts from its `work/`
+folder. Order: `dups` (check for copied frames), `refine0`, `runcam`, `holdout`, `detect`, `track`, `stitch`, `ball`,
+`physics`, `speeds`, `tactics`, `posetrack`, `scene3d`, `film3d`, `film`. The camera step needs a few pitch markings
+picked by hand in one frame. `speeds`, `shot2`, `turnover`, `header`, `scene3d` and `film` hold frame numbers for this clip, and
+`isdup`/`tsec` in `geom` hold its 25 fps clock, so all of those must be changed for a new video.
