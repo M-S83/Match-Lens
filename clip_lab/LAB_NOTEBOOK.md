@@ -294,6 +294,49 @@ eye. The ball was found in most frames. It was lost in the sky and between the s
 too far away. An early reading said near post; the measured positions show far post.
 **Limits:** the path after the bounce is drawn as a straight join. A goalkeeper touch cannot be ruled in or out.
 
+## 44. Finding every goal without knowing the score. GOOD, after three attempts
+**Idea:** three separate checks, all from the video. Look closely at every goalmouth scene, look for the kick-off that follows
+a goal, and look by eye at whatever the kick-off check could not read.
+**Result:** two goals, yellow at 5:32 and white at 92:43. All three checks agree.
+**Kick-off finder:** a kick-off has both teams in their own halves with the centre spot in view.
+Version 1 was BAD. Version 2 caught three of the four known kick-offs and missed 6:16, because the camera was zoomed in.
+Version 3 added more reference views and caught all four. It also raised three false alarms (15:04, 59:40, 64:08), all open play.
+It could read 57% of the frames checked. The 73 gaps longer than 12 seconds were checked by eye.
+**Sound:** PARTIAL. Crowd noise did not separate goals from other moments. Whistles helped once the time was known.
+**Limits:** the recording cuts for a few seconds just before half-time and stops at 96:04, so nothing in those moments can be ruled out.
+
+## 45. The second goal was first read wrongly. BAD, then GOOD
+**What went wrong:** the goal was first placed at a white header, partly because white players had their arms up. Those arms were
+up before the header, so it was an appeal. The referee then put both arms out, which looks like play on, and the scramble continued.
+**Now:** white #6 slid in about a second later, and the ball is seen in the net 0.4 seconds after that. The last touch is hidden
+behind yellow #5, so #6 is likely, not certain. Two things support it: the direction of the slide, and team-mates chasing #6.
+**Lesson:** raised arms are not proof of a goal. Look for the ball in the net, then the restart.
+
+## 46. The camera for a second passage of play. GOOD
+**What:** two views were solved together with one camera position, then every second frame was matched to them.
+**Result:** match error about 0.4 pixels. Solving the views one at a time had disagreed on zoom by 6.6%.
+**Limits:** the right edge of the penalty arc is still 0.5 to 1 m out.
+
+## 47. Measuring a ball that leaves the picture. GOOD for height, LIMITED for the rest
+**Idea:** #9's ball went out of the top of the picture and came back. One flight path was fitted to both visible parts.
+**Result:** about 14 m high and 3.2 seconds in the air. The height did not change with any drag setting tried.
+**Check it was not told about:** the path ends about 1.7 m up, near the players who challenged for it.
+**What went wrong:** without wind the path missed by 9 pixels and started 3 to 8 m from #9. Allowing for wind brought the miss to under
+6 pixels, but that run also held the start near #9. Wind and spin cannot be told apart here, so no launch speed is given in the film.
+
+## 48. Which passes were on, second video. GOOD at the eight frames checked by eye
+**Goal 1:** three on at the first touch, three on after the nudge, one on just before the shot (#9, onside).
+**Goal 2:** two on when #9 hit it first time. The ball was dropping, so both would have been played first time.
+**Fixed:** arrow tips jumped between frames, so they are now averaged. One pause was moved because a ball into space looked
+like a pass to an opponent.
+**Limits:** only players in shot are counted. No passes are shown at 5:21, where the player on the ball was not tracked well
+enough, or in the goalmouth scramble.
+
+## 49. Films of both goals with passes. GOOD after corrections
+**What went wrong:** "far side" was unclear, so it became "far post". The 3D camera first stood so close that players hid the ball.
+The clock on the video runs 0.6 seconds behind the file time late in the match, so the film uses the clock on the video.
+**Limits:** in the 3D finish the ball is hidden for about 13 frames and is drawn as a straight line between two sightings.
+
 ## What to trust, in one table
 
 | Part | Verdict |
@@ -305,9 +348,10 @@ too far away. An early reading said near post; the measured positions show far p
 | Body pose and 3D view | Good from in front or behind, not from the side |
 | Space control, goal coverage, which passes were on | Useful estimates |
 | Corners, high balls, crowded boxes | Not reliable yet |
-| Sound | Not testable, the file is silent |
+| Finding goals in a full match | Good on this match, with checking by eye |
+| Sound | First clip is silent. In the match, whistles helped a little |
 
-The first 35 entries were tuned on one 47-second broadcast clip. Entries 36 to 43 test the ideas on one goal from a second
+The first 35 entries were tuned on one 47-second broadcast clip. Entries 36 to 49 test the ideas on both goals from a second
 video. The camera step, ball flight and tracker had to be rewritten for it, so this is not yet a system that runs by itself.
 
 ## Running it again
@@ -319,3 +363,5 @@ picked by hand in one frame. `speeds`, `shot2`, `turnover`, `header`, `scene3d`,
 
 The second video uses the scripts in `src/clip2`. Order: `detect2`, `calib2`, `match2`, `solve2`, `joint2`, `every2`, `track2`,
 `check2`, `shot2b`, `shot2c`, `sun2`, `facts2`, `film2`. These hold frame numbers and hand-picked points for that goal.
+Goal search: `scan`, `reg`, `reg2`, `ko`, `kf`. Second goal: `calib3`, `joint3`, `cam_g2b`, `cam_g2c`, `detect_g2`, `track_g2`, `ballg2`,
+`high9`, `goalsheet`, `finish2`, `passes_g2`, `pview_g2`, `film_g2`. First goal with passes: `ballpx`, `passes2`, `pview`, `film3`.
