@@ -29,6 +29,7 @@ def smooth(t,win=13):
     else: P=savgol_filter(G,win,2,axis=0);S=np.hypot(*savgol_filter(G,win,2,deriv=1,delta=.04,axis=0).T)
     tf=tsec(F); return F,np.c_[np.interp(tf,J,P[:,0]),np.interp(tf,J,P[:,1])],np.interp(tf,J,S)
 if __name__=='__main__':
-    T=stitch(json.load(open(sys.argv[1]))); json.dump(T,open(sys.argv[2],'w')); print(len(T))
+    T=stitch(json.load(open(sys.argv[1]))); T=[t for t in T if len(t['f'])>=.6*(t['f'][-1]-t['f'][0]+1) or len(t['f'])>60]  # short flickering tracks are duplicates
+    json.dump(T,open(sys.argv[2],'w')); print(len(T))
     for t in T:
         F,P,S=smooth(t); print(t['id'],t.get('joined',''),t['f'][0],t['f'][-1],'%d%%'%(100*len(t['f'])/len(F)),dom(t),P[0].round(1).tolist(),P[-1].round(1).tolist(),'peak m/s %.1f'%np.percentile(S,98))

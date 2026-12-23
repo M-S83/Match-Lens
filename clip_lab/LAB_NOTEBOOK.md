@@ -176,3 +176,12 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
 - **Entries 16 and 17** call this a turnover won by City. The order of possession is still right; the cause is corrected here.
 - **Lesson:** kit details plus physics beat a first impression. The overhead map now uses the flight path too, because a
   ball in the air looks further away than it is.
+
+## 28. Short film. GOOD
+- **Used:** real clip at its true 25 fps, rings, ball trail and overhead map, captions that say how sure each fact is,
+  then the block and rebound in 3D at one third speed from two viewpoints. 39 seconds, no names or faces added.
+- **Pose for 8 players near the ball:** a crop that follows each player gave a full set for the 3D passage, better than
+  crops around the ball.
+- **Found by watching it:** one defender appeared twice in 3D. A flickering duplicate track caused it. Tracks seen in fewer
+  than 60% of their frames are now dropped if they are short.
+- The film stays private and is not in this repository.

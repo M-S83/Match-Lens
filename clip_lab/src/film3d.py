@@ -10,5 +10,5 @@ json.dump(len(J),open('r3d/film_split.json','w'))
 # shot 2: from behind the shooter, same block then rebound and second shot
 a,b=.75,2.40;N=int((b-a)*3*25)
 for i in range(N+20):
-    t=min(a+i/75,b);e=ease(i/N);J.append([t,[1.5-3*e,25-3*e,3.0+.8*e],[-2.6-1.4*e,10-6*e,.7],40])
+    t=min(a+i/75,b);e=ease(i/N);J.append([t,[1.5+1.2*e,25-3*e,3.0+.8*e],[-2.6-1.4*e,10-6*e,.7],40])
 json.dump(J,open('r3d/film.json','w'));print(len(J))
