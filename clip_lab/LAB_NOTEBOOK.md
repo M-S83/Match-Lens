@@ -185,3 +185,22 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
 - **Found by watching it:** one defender appeared twice in 3D. A flickering duplicate track caused it. Tracks seen in fewer
   than 60% of their frames are now dropped if they are short.
 - The film stays private and is not in this repository.
+
+## 29. Ball tracking on the corner, 0:40-0:46. BAD, then rescued by a different method
+- **What failed:** the detector-based tracker followed litter behind the goal. The real ball was a fast blur, mostly out of shot.
+- **What worked:** comparing each frame with the ones either side and ignoring players. It showed the ball arriving
+  (0:43.6), being headed by Chelsea #28 (about 0:43.75) and leaving. The detector picked it up again from about 0:45.4,
+  heading for the left touchline.
+- **Lesson:** use frame differences as a second ball finder whenever the detector loses the ball.
+
+## 30. Speed of the corner and the header. PARTIAL and BAD
+- **Corner:** a flight from the left corner flag to the header fits, at about 28 m/s (100 km/h). Only 3 frames show the
+  ball, the kick is out of shot, and swerve is ignored. Treat it as a rough guess that assumes it was a corner.
+- **Header:** left out. The best flight still missed by about 5 px, against 1 px or less for the trusted speeds. Spin,
+  a missed touch or camera error during the fast swing could each explain it.
+
+## 31. Counting players at the corner. BAD
+- **Automatic count:** 10 Chelsea outfield players against 6 City in the box. **Counted by eye at 0:43.4:** 8 against 5.
+- **Cause:** the goal net and crowding break tracks, so some players are counted twice. Marking distances from this passage
+  are not reported.
+- **Next idea:** when two same-kit tracks stay under 1 m apart and rarely appear in the same frame, merge them.
