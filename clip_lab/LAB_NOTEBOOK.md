@@ -224,6 +224,7 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
   distance was chosen by hand for this clip.
 - **Checks:** lines were re-measured 400 times with 0.35 m of random error on each axis (about half a metre in all), and a few
   frames either side. The script refuses to render if a number in a caption no longer matches the tracks.
+- **Corrected in entry 35:** the passing-line rule was too strict, and the 0:10 finding below is wrong.
 - **Result:** when the goalkeeper passed, 4 of 10 City outfield players in view were in the left third; at 0:07 it was 7 of 9.
   At 0:10 an opponent was within about 1 m of every line to a Chelsea team-mate in view. At 0:12 one Chelsea outfield
   player was clearly goal side of the ball.
@@ -231,6 +232,22 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
   ground, so a lofted pass over an opponent still shows as covered. Players out of view are not counted. One passage
   shows what happened, not what either team intended or usually does.
 - **Wording:** past tense, no advice, no ratings, no names.
+
+## 35. Which passes were on. GOOD on this clip, and it corrected entry 34
+- **Prompted by feedback:** some available passes were not being recognised.
+- **Old rule, BAD:** any opponent within 2.5 m of the line made a pass "covered". It ignored ball speed, whether the opponent
+  could get there in time, passes into space and lofted passes.
+- **New idea:** a race. Try each pass at several speeds, along the ground or lofted, to feet or ahead of the runner. It is on if
+  the ball beats every opponent and the receiver gets there. Opponents react in 0.25 s and accelerate to 7.5 m/s.
+- **Labels:** on, tight or covered, from 24 repeats with position error and 16 other sets of assumptions about defenders,
+  averaged over neighbouring frames. City receivers in an offside position are left out.
+- **Correction to entry 34:** at 0:10 every line was called covered. That was wrong. #6, the goalkeeper and a midfielder inside
+  were on; #6 and the goalkeeper stayed on for the whole second before the ball was lost. The four further forward were covered.
+- **Bugs found on the way:** (1) opponents reached top speed instantly, which hid long passes; (2) a pitch-edge limit ruled out a
+  receiver standing on the touchline. The second was caught because a pass that was really completed came out as covered.
+- **Check:** all three completed passes tested come out as on. That is a low bar: nothing here tests passes called covered.
+- **Limits:** it does not know which way the player on the ball was facing, what they could see, or which foot was free. It
+  ignores players out of view. "On" means reachable, not that it was the right choice.
 
 ## What to trust, in one table
 
@@ -241,7 +258,7 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
 | Ball speed near the ground in clear view | Good |
 | Who had the ball | Good on this clip |
 | Body pose and 3D view | Good from in front or behind, not from the side |
-| Space control, goal coverage | Useful estimates |
+| Space control, goal coverage, which passes were on | Useful estimates |
 | Corners, high balls, crowded boxes | Not reliable yet |
 | Sound | Not testable, the file is silent |
 
@@ -250,6 +267,6 @@ Everything was tuned on one 47-second broadcast clip. It has not been shown to w
 ## Running it again
 Set `CLIP_LAB_DIR` to a private folder with `frames/`, `models/`, `work/` and `out/`, and run the scripts from its `work/`
 folder. Order: `dups` (check for copied frames), `refine0`, `runcam`, `holdout`, `detect`, `track`, `stitch`, `ball`,
-`physics`, `speeds`, `tactics`, `posetrack`, `scene3d`, `film3d`, `film`, `film_tactical`. The camera step needs a few pitch markings
-picked by hand in one frame. `speeds`, `shot2`, `turnover`, `header`, `scene3d`, `film` and `film_tactical` hold frame numbers for this clip, and
+`physics`, `speeds`, `tactics`, `posetrack`, `scene3d`, `film3d`, `film`, `film_tactical`, `passlive`, `film_passes`. The camera step needs a few pitch markings
+picked by hand in one frame. `speeds`, `shot2`, `turnover`, `header`, `scene3d`, `film`, `film_tactical`, `passlive` and `film_passes` hold frame numbers for this clip, and
 `isdup`/`tsec` in `geom` hold its 25 fps clock, so all of those must be changed for a new video.
