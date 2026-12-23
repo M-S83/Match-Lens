@@ -1,6 +1,6 @@
 from passes2 import *
 import cv2
-L={int(k):v for k,v in json.load(open('g1/passlive.json')).items()};_T={k:{j:np.mean([L[q]['opt'][j]['target'] for q in range(k-6,k+7) if q in L and j in L[q]['opt'] and L[q]['opt'][j]['lab'] in('on','tight')] or [o['target']],0) for j,o in e['opt'].items()} for k,e in L.items()}
+L={int(k):v for k,v in json.load(open(__import__('os').environ.get('PASSFILE','g1/passlive.json'))).items()};_T={k:{j:np.mean([L[q]['opt'][j]['target'] for q in range(k-6,k+7) if q in L and j in L[q]['opt'] and L[q]['opt'][j]['lab'] in('on','tight')] or [o['target']],0) for j,o in e['opt'].items()} for k,e in L.items()}
 for k in L:
     for j in L[k]['opt']:L[k]['opt'][j]['target']=_T[k][j].tolist()      # steady the arrow tips
 GRN=(90,220,90);AM=(60,190,255);GR=(165,165,165);LC={'on':GRN,'tight':AM,'covered':GR,'offside':GR}

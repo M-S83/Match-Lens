@@ -337,6 +337,29 @@ enough, or in the goalmouth scramble.
 The clock on the video runs 0.6 seconds behind the file time late in the match, so the film uses the clock on the video.
 **Limits:** in the 3D finish the ball is hidden for about 13 frames and is drawn as a straight line between two sightings.
 
+## 50. Why were passes being missed? The tracking was not the cause
+**Idea:** compare every team-mate detected in the picture with the ones the pass model used, at the two goals.
+**Result:** 11 of 251 sightings looked missing. By eye, all 11 were part-boxes around players the model already had.
+So the model was at fault, not the tracking. This was only checked at the two goals.
+
+## 51. A test set of completed passes from the full match. FAILED
+**Idea:** pick passages with many players and a visible ball, then test the model on passes that were completed.
+**Result:** none of the six passages was usable: a dribble, a free kick, a stoppage, a goal kick and two passages of duels and loose balls.
+"Ball visible and many players" does not find passing. A larger test still needs doing.
+
+## 52. Pass model 3. GOOD on the cases checked, small sample
+**What was wrong:** the old model only tried a ball to feet or straight along a run, so it missed balls into a gap. It also chose
+a new best target in every what-if test, which flattered some passes. And it let the ball go close by an opponent who could stick a leg out.
+**Now:** it also tries spots 2 and 4 m around each team-mate and short chips. It picks one target and tests that same one against position
+error, aiming error and 32 sets of assumptions, half of them with opponents able to stop and turn. Targets out of the picture are not allowed.
+**First try was BAD:** it turned 110 readings from covered to on. By eye, one of seven examples was right. Others landed out of the picture
+or 6 to 8 m from the receiver. After the limits, 14 readings make that change.
+**Result:** a pass inside from the goalkeeper in the first clip, missed before, is now on. The three completed passes are still on.
+**Correction to entry 48:** at 5:27 in goal 1 one pass was on, not three. The other two are tight, just under the cut-off. At 5:31 the
+pass to #9 is on the line between on and tight. Goal 2 is unchanged, two on.
+**Limits:** the limits were set after looking at the first clip, and only three completed passes test the model. It does not know which way
+the player on the ball was facing.
+
 ## What to trust, in one table
 
 | Part | Verdict |
@@ -351,7 +374,7 @@ The clock on the video runs 0.6 seconds behind the file time late in the match, 
 | Finding goals in a full match | Good on this match, with checking by eye |
 | Sound | First clip is silent. In the match, whistles helped a little |
 
-The first 35 entries were tuned on one 47-second broadcast clip. Entries 36 to 49 test the ideas on both goals from a second
+The first 35 entries were tuned on one 47-second broadcast clip. Entries 36 to 52 test the ideas on both goals from a second
 video. The camera step, ball flight and tracker had to be rewritten for it, so this is not yet a system that runs by itself.
 
 ## Running it again
@@ -365,3 +388,4 @@ The second video uses the scripts in `src/clip2`. Order: `detect2`, `calib2`, `m
 `check2`, `shot2b`, `shot2c`, `sun2`, `facts2`, `film2`. These hold frame numbers and hand-picked points for that goal.
 Goal search: `scan`, `reg`, `reg2`, `ko`, `kf`. Second goal: `calib3`, `joint3`, `cam_g2b`, `cam_g2c`, `detect_g2`, `track_g2`, `ballg2`,
 `high9`, `goalsheet`, `finish2`, `passes_g2`, `pview_g2`, `film_g2`. First goal with passes: `ballpx`, `passes2`, `pview`, `film3`.
+Pass model 3: `pm3` (the model), `cmp3` (old against new), `cover`, `miss`, `look3`, `lane3` (checks), `vpull`, `film_passes3`, `film4`.
