@@ -217,6 +217,21 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
   merge same-kit tracks that stay within 1.2 m but are rarely detected in the same frame.
 - **Result:** Chelsea 10 -> 9 (correct). City 6 -> 6 (true answer 5). Checked by eye at this one moment only.
 
+## 34. Tactical commentary. GOOD on this passage, numbers measured, wording written by hand
+- **Idea:** pause the film at seven moments and show the tactical picture: which passing lines were clear, where City's
+  players had shifted, who was goal side, who was near the rebound.
+- **Used:** player tracks and ball position. A line counts as clear when no opponent in view is within 2.5 m of it. That
+  distance was chosen by hand for this clip.
+- **Checks:** lines were re-measured 400 times with 0.35 m of random error on each axis (about half a metre in all), and a few
+  frames either side. The script refuses to render if a number in a caption no longer matches the tracks.
+- **Result:** when the goalkeeper passed, 4 of 10 City outfield players in view were in the left third; at 0:07 it was 7 of 9.
+  At 0:10 an opponent was within about 1 m of every line to a Chelsea team-mate in view. At 0:12 one Chelsea outfield
+  player was clearly goal side of the ball.
+- **Limits:** the system measures; a person still picks the moments and writes the words. Lines treat every pass as along the
+  ground, so a lofted pass over an opponent still shows as covered. Players out of view are not counted. One passage
+  shows what happened, not what either team intended or usually does.
+- **Wording:** past tense, no advice, no ratings, no names.
+
 ## What to trust, in one table
 
 | Part | Verdict |
@@ -235,6 +250,6 @@ Everything was tuned on one 47-second broadcast clip. It has not been shown to w
 ## Running it again
 Set `CLIP_LAB_DIR` to a private folder with `frames/`, `models/`, `work/` and `out/`, and run the scripts from its `work/`
 folder. Order: `dups` (check for copied frames), `refine0`, `runcam`, `holdout`, `detect`, `track`, `stitch`, `ball`,
-`physics`, `speeds`, `tactics`, `posetrack`, `scene3d`, `film3d`, `film`. The camera step needs a few pitch markings
-picked by hand in one frame. `speeds`, `shot2`, `turnover`, `header`, `scene3d` and `film` hold frame numbers for this clip, and
+`physics`, `speeds`, `tactics`, `posetrack`, `scene3d`, `film3d`, `film`, `film_tactical`. The camera step needs a few pitch markings
+picked by hand in one frame. `speeds`, `shot2`, `turnover`, `header`, `scene3d`, `film` and `film_tactical` hold frame numbers for this clip, and
 `isdup`/`tsec` in `geom` hold its 25 fps clock, so all of those must be changed for a new video.
