@@ -36,7 +36,10 @@ def control(k,ball=None,res=1.,xl=(-34,34),yl=(0,60),tau=.45):
     X,Y=np.meshgrid(np.arange(xl[0]+res/2,xl[1],res),np.arange(yl[0]+res/2,yl[1],res));g=np.stack([X,Y],-1);tt={'CHE':[],'MCI':[]}
     for q in PL[k]: r=q['p']+q['v']*.7; tt[q['team']].append(.7+np.linalg.norm(g-r,axis=-1)/7.5)
     a,b=np.min(tt['CHE'],0),np.min(tt['MCI'],0); return X,Y,1/(1+np.exp((b-a)/tau))  # P(MCI)
+import os
+BG_={int(k):np.array(v[:2]) for k,v in json.load(open('ballground.json')).items()} if os.path.exists('ballground.json') else {}
 def ballpos(k): 
+    if k in BG_: return BG_[k]
     j=min(B0,key=lambda p:abs(p['k']-k)); return ground(j['u'],j['k'],.11)[0]
 def press(k,i):
     me=next(q for q in PL[k] if q['id']==i); d=sorted((float(np.linalg.norm(q['p']-me['p'])),q['id']) for q in PL[k] if q['team']!=me['team']); return d

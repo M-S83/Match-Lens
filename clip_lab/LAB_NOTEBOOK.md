@@ -164,3 +164,15 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
 ## 26. Timeline chart. GOOD, and it caught a mistake
 - The "deepest defender" line jumped 4 m at 0:08.6. That was a player leaving the picture, not the defence moving.
   The line now breaks there. Any team-shape number from one moving camera needs this check.
+
+## 27. Second look at the unclear contacts. GOOD, and it corrected an earlier reading
+- **Earlier reading (wrong):** "City foot likely touched the ball last at 0:10.1".
+- **Idea:** enlarge the contact frames 9 times now that the ball's position is known, then test the claim with flight physics.
+- **Result:** the foot against the ball has a white Chelsea sock, and the City boot is clear of it. One low flight fits
+  19 ball positions from that contact to the City receiver at 0:10.9 to 0.7 px, at about 11-12 m/s. So nobody
+  touched it in between. The Chelsea player played the ball under pressure. Whether it was a pass or a clearance is not known.
+- **The block at 0:13.0:** the ball passed under the goalkeeper's right arm and turned back beside the leg.
+  Leg contact is likely, not certain.
+- **Entries 16 and 17** call this a turnover won by City. The order of possession is still right; the cause is corrected here.
+- **Lesson:** kit details plus physics beat a first impression. The overhead map now uses the flight path too, because a
+  ball in the air looks further away than it is.

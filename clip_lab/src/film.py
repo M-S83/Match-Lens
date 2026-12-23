@@ -26,11 +26,11 @@ CAP=[(0,'0:00','Chelsea played it back','The ball rolled to the goalkeeper.','Se
 (177,'0:06','#31 passed to the touchline','The pass started at about 45 km/h.','Measured',0),
 (229,'0:08','City challenged and the ball ran loose','The last touch could not be seen.','Unclear',0),
 (248,'0:08','A Chelsea midfielder collected it','City players closed from about 3 m to under 1 m.','Measured',0),
-(302,'0:10','City won the ball','About 21 m from the goal line.\nThe last touch was probably City\'s.','Turnover seen clearly',1.4),
+(302,'0:10','Chelsea lost the ball','With an opponent under 1 m away, a Chelsea foot played it.\nIt flew about 10 m at roughly 40 km/h, straight to City.','Seen clearly and measured',1.6),
 (328,'0:11','City played it through','The pass started at about 33 km/h.','Measured',0),
 (350,'0:12','A team-mate ran on to it','The nearest defender was about 4 m away.','Measured',0),
 (369,'0:12','The goalkeeper came out','From about 9 m to 2.5 m from the ball. The body blocked about\n14% of the goal at first, and about half by the shot.','Estimated from body position',0),
-(390,'0:13','The goalkeeper blocked the shot','The ball was hidden at contact, so no speed is given.','Block seen, body part unclear',1.6),
+(390,'0:13','The goalkeeper blocked the shot','The ball was hidden at contact, so no speed is given.','Block seen; probably the leg',1.6),
 (411,'0:14','The rebound was shot wide','About 60 km/h, passing about 1 m outside the post.','Measured from the ball\'s flight',1.2)]
 if __name__=='__main__':
     S=Scene('T0.json','ball_0.json'); w=writer(sys.argv[1],25); W=lambda im,n=1:[w.stdin.write(im.tobytes()) for _ in range(n)]
@@ -45,5 +45,5 @@ if __name__=='__main__':
         for i,f in enumerate(J):
             a=('3D view, one third speed','From behind the goal','The goalkeeper closed the space before the block.') if i<n1 else ('3D view, one third speed','From behind the shooter','The rebound came out to a second City player, who shot wide.')
             W(panel(cv2.imread(f),*a,'Positions measured; body depth estimated'))
-    W(card('What is solid and what is not',['Solid: order of events, player positions, ball speeds in clear view','Estimated: body shape in 3D, how much of the goal was covered','Unclear: last touch at 0:08, body part that made the block','Left out: speed of the first shot'],'Speeds use the true 25 frames per second. Positions are within about half a metre.'),150)
+    W(card('What is solid and what is not',['Solid: order of events, player positions, ball speeds in clear view','Estimated: body shape in 3D, how much of the goal was covered','Unclear: last touch at 0:08. The block was probably made with the leg','Left out: speed of the first shot'],'Speeds use the true 25 frames per second. Positions are within about half a metre.'),150)
     w.stdin.close();w.wait()

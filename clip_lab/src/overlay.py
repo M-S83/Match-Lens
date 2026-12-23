@@ -15,6 +15,7 @@ def radar_bg():
         p=np.array([m2r(q) for q in s]); cv2.polylines(im,[(p*8).astype(int)],False,(170,190,165),1,cv2.LINE_AA,3)
     return im
 RB=radar_bg()
+BG_={int(k):np.array(v) for k,v in json.load(open('ballground.json')).items()} if os.path.exists('ballground.json') else {}
 class Scene:
     def __init__(s,tf,bf):
         s.P={}
@@ -41,7 +42,7 @@ class Scene:
             q=m2r(p); 
             if 0<=q[1]<MH: cv2.circle(r,(int(q[0]*8),int(q[1]*8)),40,COL[d],-1,cv2.LINE_AA,3); cv2.circle(r,(int(q[0]*8),int(q[1]*8)),40,(235,235,235),1,cv2.LINE_AA,3)
         if k in s.ball:
-            w=s.ball[k][0]; g=C+(w-C)*((.11-C[2])/(w[2]-C[2])); q=m2r(g); cv2.circle(r,(int(q[0]),int(q[1])),4,(40,190,255),-1,cv2.LINE_AA)
+            w=s.ball[k][0]; g=C+(w-C)*((.11-C[2])/(w[2]-C[2])); g=BG_.get(k,g); q=m2r(g); cv2.circle(r,(int(q[0]),int(q[1])),4,(40,190,255),-1,cv2.LINE_AA)
         x,y=1280-MW-20,20; ov[y:y+MH,x:x+MW]=(.18*ov[y:y+MH,x:x+MW]+.82*r).astype(np.uint8); return ov
 def writer(path,fps=30,size='1280x720'):
     return subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',size,'-r',str(fps),'-i','-','-c:v','libx264','-crf','19','-preset','veryfast','-pix_fmt','yuv420p','-movflags','+faststart',path],stdin=subprocess.PIPE)
