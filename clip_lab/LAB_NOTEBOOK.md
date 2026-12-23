@@ -1,0 +1,122 @@
+# Clip Lab notebook
+
+A running record of each idea: what was tried, with what, how, and whether it worked.
+Verdicts: GOOD, PARTIAL, BAD, PENDING. Footage and per-player data are never committed.
+
+Test clip: 46.6 s, 1280x720, 30 fps, elevated camera behind the goal, professional 11v11.
+Machine: 4 CPU cores, no GPU.
+
+## 1. Is the clip usable? GOOD
+- **Idea:** check speed, cuts and frame rate before measuring anything.
+- **Used:** ffprobe, ffmpeg scene detection, on-screen match clock.
+- **How:** compared clock time with video time; looked for hard cuts.
+- **Result:** 45 s of clock in 45 s of video, no hard cuts found. The clip contains no goal (0-0 throughout).
+
+## 2. Reading contacts by eye at 10-15 fps. PARTIAL
+- **Idea:** crop and enlarge around the ball at each contact to find who touched it.
+- **Used:** ffmpeg crops tiled into contact sheets.
+- **Result:** order of events is clear. Three things stayed unclear: last touch in the touchline
+  challenge (0:07.6), what the keeper saved with (0:13.0), and whether a defender touched the rebound (0:13.3).
+
+## 3. Player and ball detector. GOOD for players, ball PENDING
+- **Idea:** pretrained detector, no training on this footage.
+- **Used:** RF-DETR Medium (COCO weights) on CPU, whole frame plus six overlapping tiles for small objects.
+- **Problem:** the package's default weights host was blocked here; the same official file is on Google storage.
+- **Result:** test frame gave 19 people at 0.60-0.87 confidence. About 0.7 s whole frame, 1.4 s for tiles.
+
+## 4. Finding the painted lines. GOOD
+- **Idea:** lines are thin and bright on green, so no learned model is needed.
+- **Used:** OpenCV top-hat filter, green-pitch mask, small-blob removal, broadcast graphics masked out.
+- **Result:** all visible markings come out cleanly. Goal net and players leak in; the fit tolerates them.
+
+## 5. Camera position from hand-picked points. PARTIAL
+- **Idea:** solve one fixed 3D camera (position, lens) with pan, tilt, roll and zoom per frame.
+- **Used:** SciPy least squares; about 10 picked landmarks in each of two frames; standard pitch dimensions.
+- **Result:** within roughly 0-7 px. Two of my picked points were wrong (far box corner, touchline crossing);
+  the solver exposed both as outliers of 18-50 px.
+
+## 6. Refining the camera on the painted lines. GOOD
+- **Idea:** slide the virtual pitch until it sits on the detected lines.
+- **Used:** distance transform + robust least squares over 9 frames sharing one camera position.
+- **Result:** median error 0.00-0.21 px on those frames. Camera about 35.7 m behind the goal line, 18.6 m high.
+- **Limit:** assumes a 105 x 68 m pitch. Errors in metres grow with distance from the camera.
+
+## 7. Tracking the camera through every frame. GOOD, one weak spot
+- **Idea:** predict each frame's camera from background motion, then re-fit to the painted lines.
+- **Used:** OpenCV optical flow + homography for the prediction, step 6 for the correction.
+- **Result:** all 1,399 frames solved; median line error rounds to 0 px. Frames 1341-1364 (fast swing at 0:44.7)
+  and 48-53 (quick zoom) fit less well, because of motion blur and fewer clear lines.
+
+## 8. Testing the camera on hidden markings. GOOD
+- **Idea:** hide a marking, solve without it, then measure how far the prediction misses.
+- **Result (90% of points within):** six-yard box 0.03 m, penalty arc 0.06 m, penalty area 0.08 m, centre circle 0.23 m.
+- **Caveats:** the shared camera position had already been fitted using these markings, so this is not fully
+  independent. Points over 12 px off were treated as hidden by players and left out, which flatters the figures.
+- **Bonus check:** a piece of litter about 70 m up the pitch stayed within about 0.4 m for 160 frames.
+
+## 9. Body pose. MediaPipe BAD, RF-DETR keypoints GOOD
+- **Idea:** compare two pretrained models on 7 enlarged player crops (players are about 50-80 px tall).
+- **Result:** MediaPipe Heavy posed the wrong person or nobody in 4 of 7. RF-DETR Keypoint Preview found the right
+  player in 7 of 7, but adds duplicate skeletons that need filtering. About 1.2 s per crop on CPU.
+- **Limit:** neither gives toes, so the exact part of the foot touching the ball is not measured.
+
+## 10. Player tracking in metres. GOOD on the first 115 frames
+- **Idea:** match players by position on the pitch instead of in the picture, so camera moves do not matter.
+- **Used:** foot point on the ground plane, alpha-beta motion filter, Hungarian matching, shirt-colour rules (HSV).
+- **Result:** 17 people followed without a break; all 10 City outfield players found; kit colour consistent per track.
+- **Problem:** some IDs break when two players overlap; these need joining up.
+
+## 11. Ball tracking. Three attempts
+- **v1 BAD:** best path through all candidates locked onto a piece of litter, which was visible more often than the ball.
+- **v2 PARTIAL:** ignoring anything that never moves fixed that, but took over 2 minutes and jumped to a distant boot
+  when the ball was hidden.
+- **v3 GOOD:** batched camera maths (about 6 s) plus a 42 m/s speed limit. Leaves gaps where the ball is hidden.
+
+## 12. Ball speed and height from one camera. GOOD in simulation, real clip PENDING
+- **Idea:** between touches a ball either rolls or flies. Fit both through the camera and keep the better one.
+- **Used:** rolling with friction; flight with gravity and air drag (size 5 ball); BIC to choose; 95% range from the fit.
+- **Test:** 4 simulated balls through the real camera with 1 px noise. Rolling/flying correct 4 of 4 and
+  true speed inside the range 4 of 4.
+- **Limit:** short flights give wide ranges. Four cases is a sanity check, not proof of accuracy.
+
+## 13. Checking the clock. GOOD, and it changed every speed
+- **Clue:** the ball's position repeated exactly every sixth frame.
+- **Test:** compared every frame with the one before. All 232 repeats sit at the same step in the cycle (frames 5, 11, 17...).
+- **Finding:** the file says 30 fps but holds 25 fps footage with every sixth frame copied. Ignoring this makes short-window
+  speeds up to 20% too high and invents fake "touches".
+- **Fix:** all speeds now use the true 25 fps clock. The goalkeeper's pass went from 6 fake pieces to one roll plus its start.
+- **Lesson:** check for copied frames before measuring speed in any video.
+
+## 14. Ball speeds on the real clip. GOOD where the ball is in clear view
+Speed at the start of each free stretch. Ranges cover measurement noise only, not every possible error.
+
+| Stretch | Best fit | Speed (95% range) | Fit error |
+|---|---|---|---|
+| Goalkeeper's wide pass, 0:03.1 | rolling | 15.6 m/s (15.3-15.8) | 0.9 px |
+| Pass to the touchline, 0:05.9 | rolling | 12.6 m/s (12.0-13.1) | 0.6 px |
+| Through ball, 0:10.9 | rolling | 9.1 m/s (8.8-9.4) | 1.1 px |
+| Second shot, 0:13.7 | flying | about 16.5 m/s, 60 km/h (15.4-19.5) | 0.4-0.7 px |
+
+- **Second shot:** tied to the shooter's feet at contact. Three start frames agree. It crossed the goal line
+  about 1.2 m outside the post (0.8-1.25 m).
+- **Left out:** the first shot at 0:13.0. Only 3 clear ball frames exist before the block, so there is no honest number.
+- **Doubt:** the goalkeeper's pass slows at 8 m/s2, the most the model allows, so a skid or small hops are likely.
+
+## 15. Joining broken player IDs. GOOD, thresholds tuned on this clip
+- **Idea:** join two tracks if the kit matches and one could have run to where the other starts.
+- **Result:** 7 repairs, including the second shooter, who was split in two at the first shot. The join distance was
+  loosened to get that one, so it needs testing on other footage.
+
+## 16. Automatic possession and events. GOOD
+- **Idea:** the ball belongs to the player whose lower body is nearest in the picture; flag it as contested if an opponent
+  is just as close.
+- **Result:** with no hand input it gave the same order of possession as the frame-by-frame reading, including the turnover
+  at 0:10.1 and both shots.
+- **Problem:** "near the ball" is not "touched the ball". It credits a defender at 0:10.4 and 0:13.1 where a touch is unclear.
+
+## 17. Pressure, offside line and space control. PARTIAL
+- **Used:** distance to nearest opponents; second-last defender or ball; time for each player to reach every square metre.
+- **Result:** plausible numbers. At 0:10.1 the ball carrier had an opponent within 1 m. City's modelled share of the penalty
+  area rose from 24% at 0:10.0 to 42% at 0:12.9.
+- **Limit:** feet positions are good to roughly half a metre, so tight offside calls are not possible. Space control is a
+  model with assumed running speeds, and only covers players in view.
