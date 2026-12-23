@@ -120,3 +120,47 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
   area rose from 24% at 0:10.0 to 42% at 0:12.9.
 - **Limit:** feet positions are good to roughly half a metre, so tight offside calls are not possible. Space control is a
   model with assumed running speeds, and only covers players in view.
+
+## 18. Did the rebound touch #6? Leans no
+- **Idea:** if one free flight explains the ball from the block to the second shot, nothing hit it on the way.
+- **Result:** one flight fits 14 ball positions to 1.2 px. Allowing an extra touch was not worth its added complexity (BIC).
+- **Limit:** a light brush cannot be ruled out. Reported as "no measurable change of direction", not "no touch".
+
+## 19. How much of the goal the goalkeeper covered. GOOD, estimated
+- **Idea:** look from the ball towards the goal and measure the share of the opening hidden by the goalkeeper's body.
+- **Result:** ball to goalkeeper went from 9.4 m (0:12.3) to 2.4 m (0:13.0); share covered went from about 14% to 49%.
+  With the body 20% thinner or thicker the last figure is 40-57%.
+- **Limit:** body depth is not measured, and it assumes shots in straight lines.
+
+## 20. Hearing the ball being struck. BAD
+- The sound track in this file is completely silent, so nothing could be tested. Worth retrying on a clip with sound.
+
+## 21. 3D view of the key moment. GOOD, with a rule about angles
+- **Idea:** stand each skeleton on the pitch at the player's measured position, facing the camera, and view it from elsewhere.
+- **Used:** RF-DETR keypoints, camera geometry, smoothing over 5 real frames, three.js in a local browser. Plain figures, no faces.
+- **Result:** the shooter's foot met the ball at the right moment without being placed there.
+- **Limit:** one camera cannot see depth within a body, so figures look flat from the side. Only views from the goal end and
+  the shooter's end are used.
+
+## 22. A false alarm
+- A close-up seemed to show the ball tracker locked on to a player's head. It had not: the ball was not detected in that
+  frame and the close-up fell back to a fixed spot. The clean-up step written to fix it removed nothing and is not used.
+
+## 23. Checking the scale with player heights. GOOD
+- **Idea:** if the scale is right, players should measure like real people wherever they stand.
+- **Result:** 23 people, median 1.85 m, spread 0.08 m, and no real drift with distance (-0.005 m per 10 m, from 10 m to 88 m away).
+- **Limit:** boxes include hair and a small margin, so heights read slightly tall. This checks scale, not any one player's height.
+
+## 24. Running speed and distance. GOOD
+- **Used:** half-second smoothing on the true clock; top speed held for 0.2 s.
+- **Result:** top speeds from 8 to 30 km/h, all believable. Foot positions wobble by about 0.04-0.11 m around the smoothed path.
+
+## 25. Open passing lanes. PROMISING, tiny sample
+- **Idea:** measure how close opponents are to the line of each possible pass, allowing more room for longer passes.
+- **Result:** before the through ball, the most open lane by far was to the player who received it. Before #31's pass, the
+  receiver's lane was one of the two most open.
+- **Limit:** two passes prove nothing. Needs a whole match to test.
+
+## 26. Timeline chart. GOOD, and it caught a mistake
+- The "deepest defender" line jumped 4 m at 0:08.6. That was a player leaving the picture, not the defence moving.
+  The line now breaks there. Any team-shape number from one moving camera needs this check.

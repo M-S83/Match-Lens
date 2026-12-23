@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#0c130f"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three';
+const S=await (await fetch('scene.json')).json(); const W=1280,H=720;
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;document.body.append(R.domElement);
+const sc=new T.Scene();sc.background=new T.Color(0x27372f);sc.fog=new T.Fog(0x27372f,55,120);
+// world (x right, y away, z up) -> three (x, z, -y)
+const v=(p)=>new T.Vector3(p[0],p[2]??0,-p[1]);
+sc.add(new T.HemisphereLight(0xf2f8ff,0x4a6a52,2.4));const sun=new T.DirectionalLight(0xfff2dc,2.4);sun.position.set(-18,30,6);sun.target.position.set(-3,0,-12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sc.add(sun,sun.target);
+for(let i=0;i<20;i++){const g=new T.Mesh(new T.PlaneGeometry(76,5.5),new T.MeshStandardMaterial({color:i%2?0x2e6b3a:0x347542,roughness:1}));g.rotation.x=-Math.PI/2;g.position.set(0,0,-(i*5.5-2.75-5.5));g.receiveShadow=true;sc.add(g)}
+const lm=new T.MeshBasicMaterial({color:0xe9efe9});const line=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=new T.Mesh(new T.PlaneGeometry(L+.12,.12),lm);m.rotation.x=-Math.PI/2;m.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0]);m.position.set((a[0]+b[0])/2,.012,-(a[1]+b[1])/2);sc.add(m)};
+const poly=p=>{for(let i=1;i<p.length;i++)line(p[i-1],p[i])};
+poly([[-34,105],[-34,0],[34,0],[34,105]]);poly([[-20.16,0],[-20.16,16.5],[20.16,16.5],[20.16,0]]);poly([[-9.16,0],[-9.16,5.5],[9.16,5.5],[9.16,0]]);line([-34,52.5],[34,52.5]);
+const arc=(cx,cy,r,a,b,n=48)=>poly([...Array(n+1)].map((_,i)=>{const t=a+(b-a)*i/n;return[cx+r*Math.cos(t),cy+r*Math.sin(t)]}));arc(0,52.5,9.15,0,7);const q=Math.asin(5.5/9.15);arc(0,11,9.15,q,Math.PI-q);line([-.06,11],[.06,11]);
+// goal
+const wm=new T.MeshStandardMaterial({color:0xf4f6f4,roughness:.4});const cyl=(a,b,r,m)=>{const A=v(a),B=v(b),d=B.clone().sub(A),o=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),12),m);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());o.castShadow=true;return o};
+sc.add(cyl([-3.72,0,0],[-3.72,0,2.5],.06,wm),cyl([3.72,0,0],[3.72,0,2.5],.06,wm),cyl([-3.72,0,2.5],[3.72,0,2.5],.06,wm));
+const nm=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.22}),np=[];const seg=(a,b)=>np.push(v(a),v(b));for(let x=-3.66;x<=3.67;x+=.244){seg([x,-1.8,0],[x,-1.8,2.44]);seg([x,0,2.44],[x,-1.8,2.44])}for(let z=0;z<=2.45;z+=.244){seg([-3.66,-1.8,z],[3.66,-1.8,z]);for(const s of[-3.66,3.66])seg([s,0,z],[s,-1.8,z])}for(let y=0;y>=-1.81;y-=.3){for(const s of[-3.66,3.66])seg([s,y,0],[s,y,2.44]);seg([-3.66,y,2.44],[3.66,y,2.44])}
+const net=new T.LineSegments(new T.BufferGeometry().setFromPoints(np),nm);sc.add(net);
+const COL={navy:0x2f62ff,sky:0x9be0ff,red:0xff5142,black:0x22262a};const SK=0xb9a08c,B=[[5,7,.05,1],[7,9,.042,0],[6,8,.05,1],[8,10,.042,0],[11,13,.082,1],[13,15,.058,2],[12,14,.082,1],[14,16,.058,2]];
+const dyn=new T.Group();sc.add(dyn);const mats={};const mat=(c)=>mats[c]??=new T.MeshStandardMaterial({color:c,roughness:.75});
+const cap=(a,b,r,m)=>{const d=b.clone().sub(a),L=Math.max(d.length(),.01),o=new T.Mesh(new T.CapsuleGeometry(r,L,6,12),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());o.castShadow=true;dyn.add(o)};
+const ball=(p,r,m)=>{const o=new T.Mesh(new T.SphereGeometry(r,24,16),m);o.position.copy(p);o.castShadow=true;dyn.add(o)};
+const lerp=(a,b,f)=>a.map((x,i)=>Array.isArray(x)?lerp(x,b[i],f):x+(b[i]-x)*f);const t0=S.t[0];const cam=new T.PerspectiveCamera(40,W/H,.1,300);
+const at=(arr,t)=>{let i=0;while(i<S.t.length-2&&S.t[i+1]<=t)i++;const f=Math.min(1,Math.max(0,(t-S.t[i])/(S.t[i+1]-S.t[i])));const a=arr[i],b=arr[i+1];if(a&&b)return lerp(a,b,f);return f<.5?a:b};
+window.dur=S.t.at(-1)-t0;
+window.draw=(t,pos,look,fov,trail=true)=>{t+=t0;dyn.traverse(o=>o.geometry?.dispose());dyn.clear();
+ for(const p of S.players){const c=mat(COL[p.kit]),j=at(p.j,t),g=at(p.g,t);if(!g)continue;
+  if(j){const P=j.map(v);for(const[a,b,r,k]of B)cap(P[a],P[b],r,k==1?c:k==2?mat(p.kit=='sky'?0xa9dcf5:p.kit=='navy'?0xf0f0f0:0xe0463a):mat(p.kit=='red'?0xe0463a:SK));const s=P[5].clone().add(P[6]).multiplyScalar(.5),h=P[11].clone().add(P[12]).multiplyScalar(.5);for(const a of[15,16]){const f=P[a].clone();f.y=Math.max(.05,f.y-.04);const k=P[a].clone().sub(P[a-2]);const e=f.clone();e.z+=p.id==1?.0:.16*Math.sign(k.z||1);cap(f,e,.045,mat(0x222222))}cap(P[5],P[6],.075,c);cap(P[11],P[12],.1,c);cap(P[5].clone().lerp(s,.35),P[11].clone().lerp(h,.35),.115,c);cap(P[6].clone().lerp(s,.35),P[12].clone().lerp(h,.35),.115,c);cap(s,h,.13,c);const n=s.clone().sub(h).normalize();cap(s,s.clone().addScaledVector(n,.12),.05,mat(SK));ball(s.clone().addScaledVector(n,.26),.115,mat(SK))}
+  else{const A=v([...g,0]);const q=(x,y,z)=>A.clone().add(new T.Vector3(x,z,-y));cap(q(0,0,.95),q(0,0,1.4),.17,c);cap(q(.09,0,.07),q(.08,0,.85),.07,c);cap(q(-.09,0,.07),q(-.08,0,.85),.07,c);ball(q(0,0,1.7),.115,mat(SK))}}
+ const bm=new T.MeshStandardMaterial({color:0xffa83c,emissive:0x8a4a00,roughness:.4});const tr=[];if(trail)for(let u=Math.max(t0,t-.7);u<=t;u+=.02)tr.push(v(at(S.ball,u)));ball(v(at(S.ball,t)),.13,bm);
+ if(tr.length>3){const o=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(tr),60,.035,8),new T.MeshBasicMaterial({color:0xffb648,transparent:true,opacity:.75}));dyn.add(o)}
+ cam.position.copy(v(pos));cam.fov=fov;cam.updateProjectionMatrix();cam.lookAt(v(look));R.render(sc,cam)};
+window.ready=1;
+</script>
