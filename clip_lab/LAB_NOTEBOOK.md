@@ -360,6 +360,32 @@ pass to #9 is on the line between on and tight. Goal 2 is unchanged, two on.
 **Limits:** the limits were set after looking at the first clip, and only three completed passes test the model. It does not know which way
 the player on the ball was facing.
 
+### 53. Watching the films back: is the intelligence there?
+- **Idea:** watch films 08, 09 and 10 as a coach would, one frame a second.
+- **Result: not yet.** The measuring was there, but the football reasoning mostly was not. Every open pass counted the same, the carry in goal 1 was never explained, the repeated second balls in goal 2 were never stated, and every caption was chosen by hand.
+
+### 54. One yardstick for carrying and passing (goal 1)
+- **Idea:** ask how close to goal the ball could be run before an opponent in front met it. Use that for the carry and for every pass, so they can be compared.
+- **Used:** `think.py`, with the player positions and the running model from pass model 3.
+- **How:** step along the line to goal every half metre and compare the ball's arrival with each goal-side opponent. The turning point is the third of a second or so in which open ground grew most, beyond the distance the carry itself covered.
+- **Result: good.** The system picked the touch past white #4 at 5:28 without being told. Open ground went from about 1 m to about 8 m (6.5 to 10.5 m across 64 settings). 62 of the 64 settings put it at the same moment, as did 23 of 24 runs with #4's position moved at random by about 0.7 m.
+- **Limits:** #4's feet are hidden after the touch, so #4 is placed from the head. The switch from feet to head falls inside the turning window. The frames do show #4 in front before it and beside after it.
+
+### 55. Explaining the defending
+- **Used:** `findings.py`, which writes a sentence only when its measurement passes a test, and ranks the sentences.
+- **Result: good.** The white player in front dropped about 5 m over about 1.4 seconds, then held, and was about 4.6 m from the ball at the shot. Two white players were within about 4 m of yellow #9 at the shot. The player who dropped was checked by eye in nine frames as the same person throughout.
+- **Not known:** why the player dropped. The system does not guess.
+
+### 56. Did a pass beat carrying?
+- **Result: partly good.** Just before the shot, no clearly open pass got the ball much closer to goal than carrying it.
+- **Bad first version:** the end card said this was true from the touch onwards. It was not: a pass to the far side was briefly tight at 5:29, and another for a single reading at 5:30.9. The caption now makes only the claim that was tested.
+- **Weak spot:** the yardstick jumps when no opponent in shot is in front of the receiver, so those large values are not trusted. Players out of shot are not counted.
+
+### 57. Film 11, led by the finding
+- **Used:** `film5.py`. It opens with the turning point, shows open ground before and after, then the drop, #9, the shot, and a 3D view of the touch only.
+- **Fixed after watching it back:** open ground was labelled as measured when it is an estimate; "not in front of the ball" was wrong for one of the players near #9; the 3D view cut off the scorer; the player in front was said to drop all the way to the shot, but stopped and held.
+- **Still by hand:** the system chooses and ranks the findings, but the caption wording and layout were written by hand. This has been tried on one goal only.
+
 ## What to trust, in one table
 
 | Part | Verdict |
@@ -374,7 +400,7 @@ the player on the ball was facing.
 | Finding goals in a full match | Good on this match, with checking by eye |
 | Sound | First clip is silent. In the match, whistles helped a little |
 
-The first 35 entries were tuned on one 47-second broadcast clip. Entries 36 to 52 test the ideas on both goals from a second
+The first 35 entries were tuned on one 47-second broadcast clip. Entries 36 to 57 test the ideas on both goals from a second
 video. The camera step, ball flight and tracker had to be rewritten for it, so this is not yet a system that runs by itself.
 
 ## Running it again
