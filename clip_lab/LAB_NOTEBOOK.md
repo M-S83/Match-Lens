@@ -249,6 +249,51 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
 - **Limits:** it does not know which way the player on the ball was facing, what they could see, or which foot was free. It
   ignores players out of view. "On" means reachable, not that it was the right choice.
 
+## 36. Second video: a full non-league match, one camera. SETUP
+**Used:** a 96-minute 720p file, 30 real frames a second, with sound. One camera on a stand near halfway that turns and zooms.
+**How:** checked the container, the frame timing (no copied frames), then viewed the match as one thumbnail every ten seconds.
+**Result:** goals can be found from the huddles. The first is at 5:32 and entries 37 to 43 cover only that goal.
+
+## 37. Finding the camera and the pitch size. FAILED TWICE, then GOOD
+**Used:** goal frame, centre circle, halfway line and near touchline in a few stills, solved together.
+**What went wrong:** the first search started with the camera facing the wrong way. The second gave a pitch of 96 x 65 m
+because one still came from the second half, when the camera appears to have been moved.
+**Result:** with first-half stills only: camera about 5.8 m up and 5 m behind the touchline, pitch about 101 x 66 m.
+
+## 38. Following a camera that turns and zooms. BAD, then GOOD
+**Used:** background detail matched between frames (SIFT), because few pitch lines are in shot.
+**What went wrong:** pinned at one end only, the halfway line drifted about 60 pixels by the other end.
+**Fix:** solve all frames together, pinned to the goal and the halfway line.
+**Result:** halfway line within 10 cm, including on two frames held out of the fit. The close-up goal frame is still a few
+pixels out, about 3 percent.
+
+## 39. Scale check from player heights. GOOD, the best check so far
+**How:** measured the height of every upright player from the picture. Nothing about players was used in the camera fit.
+**Result:** 224 measurements, middle value 1.76 m, most between 1.66 and 1.87 m, the same in each area of the pitch checked.
+
+## 40. Shot speed. BAD from the ball alone, GOOD with its shadow
+**Used:** the ball and, new here, its shadow on sunny grass, which marks the point on the ground beneath it.
+**What went wrong:** ball alone gave 130 to 156 km/h. From a low camera, fast and far looks like slower and near.
+**Result:** ball and shadow together give an average of 95 to 100 km/h, by fits with different drag, by a simple shadow path,
+and by a method with no gravity or drag in it. Peak height about 1.1 m, struck about 25 m out.
+Launch speed is not quoted: it moves between 107 and 123 km/h with the drag assumed.
+The fitted shadow direction matches a player's shadow measured separately. Its angle does not (about 20 against 31 degrees),
+but forcing 25, 31 or 35 degrees left the average speed at 96 to 97 km/h.
+
+## 41. Tracking players and the ball. GOOD on this goal
+**Result:** the scorer kept one ID from winning the ball to the finish. Team colours were right in the four frames checked by
+eye. The ball was found in most frames. It was lost in the sky and between the scorer's legs.
+
+## 42. Placing a player whose legs are hidden. BAD, then GOOD
+**What went wrong:** a defender directly behind the scorer was placed about 7 m away, because the visible box stopped at the knees.
+**Fix:** place hidden players from the head, assuming 1.76 m. On players in full view this agrees with the feet to 0.4 to 1.4 m.
+**Result:** the defender came out under 1 m from the scorer, as the footage shows.
+
+## 43. Film of the goal. GOOD after two corrections
+**What went wrong:** the 3D view first showed a second goalkeeper (a mislabelled yellow player) and the defender from entry 42
+too far away. An early reading said near post; the measured positions show far post.
+**Limits:** the path after the bounce is drawn as a straight join. A goalkeeper touch cannot be ruled in or out.
+
 ## What to trust, in one table
 
 | Part | Verdict |
@@ -262,7 +307,8 @@ Speed at the start of each free stretch. Ranges cover measurement noise only, no
 | Corners, high balls, crowded boxes | Not reliable yet |
 | Sound | Not testable, the file is silent |
 
-Everything was tuned on one 47-second broadcast clip. It has not been shown to work on any other video.
+The first 35 entries were tuned on one 47-second broadcast clip. Entries 36 to 43 test the ideas on one goal from a second
+video. The camera step, ball flight and tracker had to be rewritten for it, so this is not yet a system that runs by itself.
 
 ## Running it again
 Set `CLIP_LAB_DIR` to a private folder with `frames/`, `models/`, `work/` and `out/`, and run the scripts from its `work/`
@@ -270,3 +316,6 @@ folder. Order: `dups` (check for copied frames), `refine0`, `runcam`, `holdout`,
 `physics`, `speeds`, `tactics`, `posetrack`, `scene3d`, `film3d`, `film`, `film_tactical`, `passlive`, `film_passes`. The camera step needs a few pitch markings
 picked by hand in one frame. `speeds`, `shot2`, `turnover`, `header`, `scene3d`, `film`, `film_tactical`, `passlive` and `film_passes` hold frame numbers for this clip, and
 `isdup`/`tsec` in `geom` hold its 25 fps clock, so all of those must be changed for a new video.
+
+The second video uses the scripts in `src/clip2`. Order: `detect2`, `calib2`, `match2`, `solve2`, `joint2`, `every2`, `track2`,
+`check2`, `shot2b`, `shot2c`, `sun2`, `facts2`, `film2`. These hold frame numbers and hand-picked points for that goal.
